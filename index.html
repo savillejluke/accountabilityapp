@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accountability Beta 3.1</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="dark-theme">
+
+    <!-- AUTH SHELL (Visible when logged out) -->
+    <div id="auth-shell" class="auth-container hidden">
+        <!-- Login View -->
+        <div id="login-view" class="auth-card app-view">
+            <h2>Welcome Back</h2>
+            <p class="subtitle">Secure login for your accountability space</p>
+            <form id="login-form" class="fluent-form">
+                <input type="text" id="login-username" placeholder="Username" required autocomplete="username">
+                <input type="password" id="login-password" placeholder="Password" required
+                    autocomplete="current-password">
+                <button type="submit" class="btn-primary">Sign In</button>
+            </form>
+            <p class="auth-toggle">Don't have an account? <a href="#" onclick="showView('signup')">Sign Up</a></p>
+        </div>
+
+        <!-- Signup View -->
+        <div id="signup-view" class="auth-card app-view hidden">
+            <h2>Create Account</h2>
+            <p class="subtitle">Join the local community of accountability</p>
+            <form id="signup-form" class="fluent-form">
+                <div class="form-row">
+                    <input type="text" id="reg-first-name" placeholder="First Name" required>
+                    <input type="text" id="reg-last-name" placeholder="Last Name" required>
+                </div>
+                <input type="text" id="reg-username" placeholder="Unique Username" required autocomplete="username">
+                <input type="password" id="reg-password" placeholder="Strong Password" required
+                    autocomplete="new-password">
+                <button type="submit" class="btn-primary">Create Secure Account</button>
+            </form>
+            <p class="auth-toggle">Already have an account? <a href="#" onclick="showView('login')">Sign In</a></p>
+        </div>
+
+        <!-- MFA View -->
+        <div id="mfa-view" class="auth-card app-view hidden">
+            <h2>Identity Verification</h2>
+            <p id="mfa-prompt" class="subtitle">Enter the 6-digit code sent to your device</p>
+            <form id="mfa-form" class="fluent-form">
+                <input type="text" id="mfa-code" placeholder="000000" maxlength="6" pattern="\d{6}" required>
+                <button type="submit" class="btn-primary">Verify & Enter</button>
+            </form>
+            <p class="auth-toggle"><a href="#" onclick="showView('login')">Cancel</a></p>
+        </div>
+    </div>
+
+    <!-- MAIN APP SHELL (Visible when logged in) -->
+    <div id="main-app" class="app-container hidden">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1>Accountability</h1>
+                <span class="beta-tag">BETA 3.1</span>
+            </div>
+
+            <div class="user-profile-summary">
+                <div class="user-info">
+                    <h3 id="user-display-name">User Name</h3>
+                    <span id="user-username-tag">@username</span>
+                </div>
+            </div>
+
+            <div class="sidebar-nav">
+                <ul class="nav-links">
+                    <li id="nav-dashboard" onclick="showView('dashboard')">🏠 Dashboard</li>
+                    <li id="nav-calendar" onclick="showView('calendar')">📅 Calendar</li>
+                    <li id="nav-history" onclick="showView('history')">📜 History</li>
+                    <li id="nav-social" onclick="showView('social')">🤝 Partners</li>
+                    <li id="nav-messaging" onclick="showView('messaging')">💬 Messages</li>
+                </ul>
+
+                <hr class="nav-divider">
+
+                <ul class="nav-links" id="doing-nav">
+                    <li id="nav-create-task" onclick="showView('create-task')">➕ Create Task</li>
+                </ul>
+
+                <ul class="nav-links hidden" id="accountability-nav">
+                    <li id="nav-review-partner" onclick="showView('review-partner')">⚖️ Review</li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <button onclick="handleLogout()" class="btn-logout">Logout</button>
+            </div>
+        </nav>
+
+        <div class="app-view-wrapper">
+            <header class="top-nav">
+                <div class="mode-switcher-container">
+                    <div class="mode-switcher">
+                        <button id="mode-doing" class="mode-btn active" onclick="setMode('doing')">Doing Mode</button>
+                        <button id="mode-accountability" class="mode-btn"
+                            onclick="setMode('accountability')">Accountability Mode</button>
+                    </div>
+                </div>
+
+                <div class="top-nav-actions">
+                    <button class="btn-icon" onclick="showView('settings')" title="Settings">⚙️</button>
+                    <div class="user-account-icon" onclick="showView('settings')" title="Profile">
+                        👤
+                    </div>
+                </div>
+            </header>
+
+            <main class="content">
+                <!-- Dashboard -->
+                <section id="dashboard-view" class="app-view">
+                    <header class="view-header">
+                        <div class="header-main">
+                            <h2>Daily Progress</h2>
+                            <div id="current-date">Tuesday, January 20</div>
+                        </div>
+                        <div class="dashboard-stats">
+                            <div class="stat-item completed">
+                                <span class="stat-label">✅ Completed</span>
+                                <span id="stats-completed" class="stat-value">0</span>
+                            </div>
+                            <div class="stat-item failed">
+                                <span class="stat-label">❌ Failed</span>
+                                <span id="stats-failed" class="stat-value">0</span>
+                            </div>
+                            <div class="stat-item remaining">
+                                <span class="stat-label">⏳ Remaining</span>
+                                <span id="stats-remaining" class="stat-value">0</span>
+                            </div>
+                        </div>
+                    </header>
+                    <div class="task-grid" id="dashboard-tasks"></div>
+                </section>
+
+                <!-- Create Task (Doing) -->
+                <section id="create-task-view" class="app-view hidden">
+                    <header class="view-header">
+                        <h2>New Accountability Target</h2>
+                    </header>
+                    <form id="task-form" class="fluent-form card">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Partner to Hold You Accountable</label>
+                                <select id="task-partner-id" required></select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Brief Title</label>
+                                <input type="text" id="task-title" placeholder="e.g., 2 Mile Run" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Target #</label>
+                                <input type="number" id="task-target" min="1" value="1" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Deadline Time</label>
+                                <input type="time" id="task-time" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Stake ($ Amount)</label>
+                                <input type="number" id="task-amount" min="0" step="0.5" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Verification Method</label>
+                            <textarea id="task-verification" placeholder="Describe how you'll prove it..." required
+                                style="width:100%; height:80px; background:rgba(0,0,0,0.4); border:1px solid var(--border-color); border-radius:8px; color:white; padding:12px;"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">Create Target</button>
+                    </form>
+                </section>
+
+                <!-- Review Partner (Accountability) -->
+                <section id="review-partner-view" class="app-view hidden">
+                    <header class="view-header">
+                        <h2>Submissions to Verify</h2>
+                        <p class="subtitle">Evaluate proof from people you are holding accountable</p>
+                    </header>
+                    <div class="task-grid" id="partner-review-list"></div>
+                </section>
+
+                <!-- Social / Partnerships (Accountability) -->
+                <section id="social-view" class="app-view hidden">
+                    <header class="view-header">
+                        <h2>Partnerships</h2>
+                    </header>
+                    <div class="social-search">
+                        <input type="text" id="friend-search" placeholder="Search by @username...">
+                        <button onclick="sendFriendRequest()" class="btn-primary">Add Partner</button>
+                    </div>
+
+                    <div class="social-sections">
+                        <div class="social-group">
+                            <h3>Pending Requests</h3>
+                            <div id="pending-requests" class="social-list"></div>
+                        </div>
+                        <div class="social-group">
+                            <h3>Active Partners</h3>
+                            <div id="active-partners" class="social-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Calendar View (Doing) -->
+                <section id="calendar-view" class="app-view hidden">
+                    <header class="view-header">
+                        <h2>Activity Calendar</h2>
+                        <div class="calendar-controls">
+                            <button class="btn-icon" onclick="changeMonth(-1)">◀</button>
+                            <span id="calendar-month-year">January 2026</span>
+                            <button class="btn-icon" onclick="changeMonth(1)">▶</button>
+                        </div>
+                    </header>
+                    <div class="calendar-grid card" id="calendar-grid">
+                        <!-- Calendar cells injected by JS -->
+                    </div>
+                </section>
+
+                <!-- History View (Doing) -->
+                <section id="history-view" class="app-view hidden">
+                    <header class="view-header">
+                        <h2>Task History</h2>
+                        <p class="subtitle">Record of all completed and failed targets</p>
+                    </header>
+                    <div class="task-grid" id="history-list"></div>
+                </section>
+
+                <!-- Messaging View (Accountability) -->
+                <section id="messaging-view" class="app-view hidden">
+                    <div class="messaging-layout card">
+                        <div class="chat-sidebar">
+                            <h3>Partners</h3>
+                            <div id="chat-partner-list" class="chat-user-list"></div>
+                        </div>
+                        <div class="chat-main">
+                            <div id="chat-header" class="chat-header">
+                                <span id="active-chat-name">Select a partner to chat</span>
+                            </div>
+                            <div id="chat-messages" class="chat-messages">
+                                <div class="empty-state">No messages yet.</div>
+                            </div>
+                            <div class="chat-input-area">
+                                <input type="text" id="message-input" placeholder="Type a message..." disabled>
+                                <label class="btn-icon" title="Add Image">
+                                    📷
+                                    <input type="file" id="message-image" accept="image/*" style="display:none;"
+                                        disabled>
+                                </label>
+                                <button onclick="sendMessage()" class="btn-primary" id="send-btn" disabled>Send</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings / Security Logs -->
+                <section id="settings-view" class="app-view hidden">
+                    <header class="view-header">
+                        <h2>Settings & Security</h2>
+                    </header>
+
+                    <div class="settings-grid">
+                        <div class="settings-section card">
+                            <h3>Update Profile</h3>
+                            <form id="profile-form" class="fluent-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>First Name</label>
+                                        <input type="text" id="set-first-name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Last Name</label>
+                                        <input type="text" id="set-last-name">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Username</label>
+                                    <input type="text" id="set-username" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label>New Password (Optional)</label>
+                                    <input type="password" id="set-new-password"
+                                        placeholder="Leave blank to keep current">
+                                </div>
+                                <button type="submit" class="btn-primary">Save Changes</button>
+                            </form>
+                        </div>
+
+                        <div class="settings-section log-card card">
+                            <h3>Security Logs</h3>
+                            <div id="security-logs" class="log-container"></div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Modals -->
+        <div id="modal-container" class="modal-overlay hidden">
+            <div class="modal-content">
+                <h3 id="modal-title"></h3>
+                <p id="modal-description"></p>
+                <div id="penalty-input-container" class="hidden">
+                    <!-- Penalty inputs -->
+                </div>
+                <div class="modal-actions">
+                    <button id="modal-cancel">Cancel</button>
+                    <button id="modal-confirm" class="btn-primary">Confirm</button>
+                </div>
+            </div>
+        </div>
+
+        <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,4 +1,4 @@
-/* Accountability Beta 3.0 CSS - Secure & Social Refinements */
+/* Accountability Beta 4.0 CSS - Secure & Social Refinements */
 :root {
     --bg-color: #0b0e14;
     --sidebar-bg: rgba(17, 21, 28, 0.8);
@@ -13,6 +13,10 @@
     --glass-blur: blur(25px);
     --transition-speed: 0.2s;
     --card-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    --nav-height: 70px;
+    /* Top nav height */
+    --bottom-nav-height: 0px;
+    /* Desktop default */
 }
 
 * {
@@ -27,6 +31,7 @@ body {
     color: var(--text-primary);
     min-height: 100vh;
     overflow: hidden;
+    /* Desktop default */
 }
 
 .hidden {
@@ -41,6 +46,8 @@ body {
     justify-content: center;
     background: url('https://w.wallhaven.cc/full/28/wallhaven-28938m.jpg') center/cover no-repeat;
     position: relative;
+    padding: 20px;
+    /* Padding for mobile */
 }
 
 .auth-container::before {
@@ -58,6 +65,9 @@ body {
     border-radius: 20px;
     border: 1px solid var(--border-color);
     width: 400px;
+    /* Max width */
+    max-width: 100%;
+    /* Responsive width */
     box-shadow: var(--card-shadow);
     animation: authIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -134,6 +144,7 @@ body {
 .app-container {
     display: flex;
     height: 100vh;
+    overflow: hidden;
 }
 
 .sidebar {
@@ -143,6 +154,7 @@ body {
     border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
+    z-index: 200;
 }
 
 .sidebar-header {
@@ -168,18 +180,31 @@ body {
     color: var(--text-secondary);
 }
 
+.sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+}
+
 .sidebar .nav-links {
     list-style: none;
-    padding: 20px 0;
-    flex: 1;
+    padding: 10px 0;
+}
+
+.nav-divider {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 10px 24px;
+    opacity: 0.5;
 }
 
 .sidebar .nav-links li {
-    padding: 14px 24px;
+    padding: 12px 24px;
     cursor: pointer;
     color: var(--text-secondary);
     font-weight: 500;
     transition: all 0.2s;
+    border-radius: 8px;
+    margin: 2px 12px;
 }
 
 .sidebar .nav-links li:hover {
@@ -190,7 +215,6 @@ body {
 .sidebar .nav-links li.active {
     color: var(--accent-color);
     background: rgba(111, 178, 255, 0.1);
-    border-right: 3px solid var(--accent-color);
 }
 
 .sidebar-footer {
@@ -205,6 +229,7 @@ body {
     padding: 8px 16px;
     border-radius: 6px;
     cursor: pointer;
+    width: 100%;
 }
 
 .app-view-wrapper {
@@ -212,10 +237,12 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    position: relative;
+    /* Adjust for mobile nav padding via JS or Media Queries */
 }
 
 .top-nav {
-    height: 70px;
+    height: var(--nav-height);
     background: var(--sidebar-bg);
     backdrop-filter: var(--glass-blur);
     border-bottom: 1px solid var(--border-color);
@@ -280,39 +307,7 @@ body {
     border-color: var(--accent-color);
 }
 
-.sidebar .nav-links {
-    list-style: none;
-    padding: 10px 0;
-}
-
-.nav-divider {
-    border: none;
-    border-top: 1px solid var(--border-color);
-    margin: 10px 24px;
-    opacity: 0.5;
-}
-
-.sidebar .nav-links li {
-    padding: 12px 24px;
-    cursor: pointer;
-    color: var(--text-secondary);
-    font-weight: 500;
-    transition: all 0.2s;
-    border-radius: 8px;
-    margin: 2px 12px;
-}
-
-.sidebar .nav-links li:hover {
-    color: var(--text-primary);
-    background: rgba(255, 255, 255, 0.05);
-}
-
-.sidebar .nav-links li.active {
-    color: var(--accent-color);
-    background: rgba(111, 178, 255, 0.1);
-}
-
-/* ACCOUNTABILITY THEME (Light Orange-Yellow) */
+/* ACCOUNTABILITY THEME */
 body.accountability-theme {
     --bg-color: #140d00;
     --sidebar-bg: rgba(35, 25, 10, 0.8);
@@ -342,10 +337,18 @@ body.accountability-theme .nav-links li.active {
     flex: 1;
     padding: 30px 60px;
     overflow-y: auto;
+    padding-bottom: calc(30px + var(--bottom-nav-height));
+    /* Avoid overlap with bottom nav if present */
 }
 
 .view-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
     margin-bottom: 30px;
+    flex-wrap: wrap;
+    /* Allow wrapping on small screens */
+    gap: 15px;
 }
 
 .card {
@@ -360,6 +363,8 @@ body.accountability-theme .nav-links li.active {
     display: flex;
     gap: 20px;
     margin-top: 15px;
+    flex-wrap: wrap;
+    /* Responsive wrap */
 }
 
 .stat-item {
@@ -371,6 +376,8 @@ body.accountability-theme .nav-links li.active {
     flex-direction: column;
     align-items: center;
     min-width: 140px;
+    flex: 1;
+    /* Grow to fill */
 }
 
 .stat-label {
@@ -397,11 +404,14 @@ body.accountability-theme .nav-links li.active {
     color: var(--accent-color);
 }
 
-.view-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 30px;
+.stat-item.partial .stat-value {
+    color: #facc15;
+    /* Yellow/Orange */
+}
+
+.stat-item.pending .stat-value {
+    color: #a78bfa;
+    /* Light Purple for pending/waiting */
 }
 
 .view-header h2 {
@@ -413,6 +423,24 @@ body.accountability-theme .nav-links li.active {
     gap: 10px;
     margin-bottom: 30px;
     max-width: 500px;
+}
+
+.social-search input {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    /* Rounded corners */
+    padding: 12px 16px;
+    color: white;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.2s;
+}
+
+.social-search input:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 2px rgba(111, 178, 255, 0.2);
 }
 
 .social-sections {
@@ -486,6 +514,8 @@ body.accountability-theme .nav-links li.active {
 .form-row {
     display: flex;
     gap: 10px;
+    flex-wrap: wrap;
+    /* Wrap on mobile */
 }
 
 .form-group {
@@ -494,6 +524,8 @@ body.accountability-theme .nav-links li.active {
     gap: 8px;
     margin-bottom: 15px;
     flex: 1;
+    min-width: 200px;
+    /* Force wrap if too small */
 }
 
 label {
@@ -515,6 +547,8 @@ label {
     grid-template-columns: repeat(7, 1fr);
     gap: 10px;
     padding: 20px;
+    overflow-x: auto;
+    /* Allow scroll if very cramped */
 }
 
 .calendar-day {
@@ -528,6 +562,8 @@ label {
     gap: 5px;
     cursor: pointer;
     transition: all 0.2s;
+    min-width: 40px;
+    /* Minimum width for touch */
 }
 
 .calendar-day:hover {
@@ -553,8 +589,12 @@ label {
 .messaging-layout {
     display: flex;
     height: calc(100vh - 180px);
+    /* Fill remaining space */
+    min-height: 400px;
     overflow: hidden;
     padding: 0;
+    position: relative;
+    /* Constrain absolute sidebar */
 }
 
 .chat-sidebar {
@@ -562,6 +602,19 @@ label {
     border-right: 1px solid var(--border-color);
     padding: 20px;
     background: rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    /* Fix header floating/scrolling issue */
+}
+
+.chat-sidebar h3 {
+    margin-bottom: 15px;
+    flex-shrink: 0;
+}
+
+.chat-user-list {
+    flex: 1;
+    overflow-y: auto;
 }
 
 .chat-main {
@@ -574,6 +627,9 @@ label {
     padding: 15px 25px;
     border-bottom: 1px solid var(--border-color);
     font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .chat-messages {
@@ -586,11 +642,14 @@ label {
 }
 
 .message {
-    max-width: 70%;
+    max-width: 80%;
+    /* Increased for mobile */
     padding: 12px 18px;
     border-radius: 12px;
     font-size: 0.95rem;
     line-height: 1.4;
+    word-break: break-word;
+    /* Prevent overflow */
 }
 
 .message.sent {
@@ -680,6 +739,11 @@ label {
     color: var(--success-green);
 }
 
+.status-badge.partial {
+    background: rgba(250, 204, 21, 0.15);
+    color: #facc15;
+}
+
 .status-badge.failed {
     background: rgba(248, 81, 73, 0.15);
     color: var(--fail-red);
@@ -695,6 +759,7 @@ label {
     align-items: center;
     justify-content: center;
     z-index: 1000;
+    padding: 20px;
 }
 
 .modal-content {
@@ -702,8 +767,10 @@ label {
     border: 1px solid var(--border-color);
     padding: 30px;
     border-radius: 20px;
-    width: 90%;
+    width: 100%;
     max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
 }
 
 .modal-actions {
@@ -711,6 +778,8 @@ label {
     display: flex;
     justify-content: flex-end;
     gap: 15px;
+    flex-wrap: wrap;
+    /* Stack buttons on small screens */
 }
 
 .btn-secondary {
@@ -729,4 +798,198 @@ label {
     padding: 10px 20px;
     border-radius: 8px;
     cursor: pointer;
+}
+
+/* --- MOBILE RESPONSIVE STYLES --- */
+@media (max-width: 768px) {
+    :root {
+        --bottom-nav-height: 70px;
+    }
+
+    body {
+        overflow: auto;
+        /* Allow body scroll on mobile */
+    }
+
+    .app-container {
+        flex-direction: column;
+        overflow: visible;
+        /* Let inner content scroll naturally */
+    }
+
+    /* Top Nav Tweaks */
+    .top-nav {
+        padding: 0 15px;
+    }
+
+    .top-nav h1 {
+        display: none;
+        /* Hide generic title if space needed */
+    }
+
+    .mode-switcher {
+        transform: scale(0.9);
+    }
+
+    .mode-btn {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+
+    /* Content Area */
+    .content {
+        padding: 20px 15px;
+        padding-bottom: 90px;
+        /* Space for fixed bottom nav */
+    }
+
+    /* Sidebar -> Bottom Nav */
+    .sidebar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: var(--bottom-nav-height);
+        flex-direction: row;
+        border-right: none;
+        border-top: 1px solid var(--border-color);
+        background: rgba(17, 21, 28, 0.95);
+        /* More solid for bottom nav */
+        padding: 0;
+        z-index: 999;
+    }
+
+    .sidebar-header,
+    .user-profile-summary,
+    .nav-divider,
+    .sidebar-footer {
+        display: none;
+        /* Hide non-nav elements from bottom bar */
+    }
+
+    .sidebar-nav {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        width: 100%;
+        overflow: visible;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .sidebar .nav-links {
+        display: contents;
+    }
+
+    /* Override hidden utility to ensure it still works with display: contents check */
+    .sidebar .nav-links.hidden {
+        display: none !important;
+    }
+
+    .sidebar .nav-links li {
+        padding: 10px 4px;
+        /* Increased touch target */
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        /* Make emojis BIG */
+        line-height: 1;
+        gap: 4px;
+        text-align: center;
+        width: 100%;
+        border-radius: 8px;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Hide text label by default on mobile */
+    .sidebar .nav-links li .nav-label {
+        display: none;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-top: 2px;
+        letter-spacing: 0.5px;
+    }
+
+    /* Show text label only when active */
+    .sidebar .nav-links li.active .nav-label {
+        display: block;
+        animation: navLabelIn 0.2s ease-out;
+    }
+
+    @keyframes navLabelIn {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Hide Creating/Partner Navs if they duplicate functionality or handle differently */
+    /* #doing-nav, #accountability-nav are toggled via JS */
+
+    /* Fix Grid Layouts for Mobile */
+    .social-sections {
+        grid-template-columns: 1fr;
+    }
+
+    /* Messaging on Mobile - View Swap (No Overlay) */
+    .messaging-layout {
+        flex-direction: column;
+        height: calc(100vh - 160px);
+    }
+
+    .chat-sidebar {
+        width: 100%;
+        height: 100%;
+        /* Fill container */
+        border-right: none;
+        background: var(--card-bg);
+        display: flex;
+        /* Flex to handle list scrolling */
+        flex-direction: column;
+        z-index: 1;
+        /* Default level */
+    }
+
+    .chat-main {
+        width: 100%;
+        height: 100%;
+        display: none;
+        /* Hidden by default, show sidebar only */
+    }
+
+    /* Active Chat View State */
+    .messaging-layout.mobile-chat-active .chat-sidebar {
+        display: none;
+    }
+
+    .messaging-layout.mobile-chat-active .chat-main {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Adjust cards */
+    .card {
+        padding: 20px;
+    }
+
+    .task-grid {
+        grid-template-columns: 1fr;
+        /* Single column stack */
+    }
+
+    .mobile-only {
+        display: block;
+    }
+}
+
+@media (min-width: 769px) {
+    .mobile-only {
+        display: none !important;
+    }
 }

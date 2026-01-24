@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Accountability Beta 3.1</title>
+    <title>Accountability Beta 4.0</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,7 +64,7 @@
         <nav class="sidebar">
             <div class="sidebar-header">
                 <h1>Accountability</h1>
-                <span class="beta-tag">BETA 3.1</span>
+                <span class="beta-tag">BETA 4.0</span>
             </div>
 
             <div class="user-profile-summary">
@@ -76,21 +76,25 @@
 
             <div class="sidebar-nav">
                 <ul class="nav-links">
-                    <li id="nav-dashboard" onclick="showView('dashboard')">🏠 Dashboard</li>
-                    <li id="nav-calendar" onclick="showView('calendar')">📅 Calendar</li>
-                    <li id="nav-history" onclick="showView('history')">📜 History</li>
-                    <li id="nav-social" onclick="showView('social')">🤝 Partners</li>
-                    <li id="nav-messaging" onclick="showView('messaging')">💬 Messages</li>
+                    <li id="nav-dashboard" onclick="showView('dashboard')">🏠 <span class="nav-label">Dashboard</span>
+                    </li>
+                    <li id="nav-calendar" onclick="showView('calendar')">📅 <span class="nav-label">Calendar</span></li>
+                    <li id="nav-history" onclick="showView('history')">📜 <span class="nav-label">History</span></li>
+                    <li id="nav-social" onclick="showView('social')">🤝 <span class="nav-label">Partners</span></li>
+                    <li id="nav-messaging" onclick="showView('messaging')">💬 <span class="nav-label">Messages</span>
+                    </li>
                 </ul>
 
                 <hr class="nav-divider">
 
                 <ul class="nav-links" id="doing-nav">
-                    <li id="nav-create-task" onclick="showView('create-task')">➕ Create Task</li>
+                    <li id="nav-create-task" onclick="showView('create-task')">➕ <span class="nav-label">Create
+                            Task</span></li>
                 </ul>
 
                 <ul class="nav-links hidden" id="accountability-nav">
-                    <li id="nav-review-partner" onclick="showView('review-partner')">⚖️ Review</li>
+                    <li id="nav-review-partner" onclick="showView('review-partner')">⚖️ <span
+                            class="nav-label">Review</span></li>
                 </ul>
             </div>
 
@@ -127,8 +131,12 @@
                         </div>
                         <div class="dashboard-stats">
                             <div class="stat-item completed">
-                                <span class="stat-label">✅ Completed</span>
+                                <span class="stat-label">✅ Achieved</span>
                                 <span id="stats-completed" class="stat-value">0</span>
+                            </div>
+                            <div class="stat-item partial">
+                                <span class="stat-label">⚠️ Partial</span>
+                                <span id="stats-partial" class="stat-value">0</span>
                             </div>
                             <div class="stat-item failed">
                                 <span class="stat-label">❌ Failed</span>
@@ -137,6 +145,10 @@
                             <div class="stat-item remaining">
                                 <span class="stat-label">⏳ Remaining</span>
                                 <span id="stats-remaining" class="stat-value">0</span>
+                            </div>
+                            <div class="stat-item pending">
+                                <span class="stat-label">📤 Pending</span>
+                                <span id="stats-pending" class="stat-value">0</span>
                             </div>
                         </div>
                     </header>
@@ -193,10 +205,10 @@
                     <div class="task-grid" id="partner-review-list"></div>
                 </section>
 
-                <!-- Social / Partnerships (Accountability) -->
+                <!-- Social / Partners (Accountability) -->
                 <section id="social-view" class="app-view hidden">
                     <header class="view-header">
-                        <h2>Partnerships</h2>
+                        <h2>Partners</h2>
                     </header>
                     <div class="social-search">
                         <input type="text" id="friend-search" placeholder="Search by @username...">
@@ -243,11 +255,12 @@
                 <section id="messaging-view" class="app-view hidden">
                     <div class="messaging-layout card">
                         <div class="chat-sidebar">
-                            <h3>Partners</h3>
                             <div id="chat-partner-list" class="chat-user-list"></div>
                         </div>
                         <div class="chat-main">
                             <div id="chat-header" class="chat-header">
+                                <button id="chat-back-btn" class="btn-icon mobile-only hidden"
+                                    onclick="closeMobileChat()">◀</button>
                                 <span id="active-chat-name">Select a partner to chat</span>
                             </div>
                             <div id="chat-messages" class="chat-messages">

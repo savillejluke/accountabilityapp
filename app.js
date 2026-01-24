@@ -1,5 +1,5 @@
 /** 
- * Accountability App Beta 3.0
+ * Accountability App Beta 4.0
  * Secure Identity & Social System
  */
 
@@ -151,12 +151,12 @@ function renderHistory() {
     if (state.mode === 'doing') {
         if (headerTitle) headerTitle.textContent = 'My Task History';
         auditedTasks = state.tasks.filter(t =>
-            t.creatorId === state.currentUser.id && (t.status === 'completed' || t.status === 'failed')
+            t.creatorId === state.currentUser.id && (t.status === 'completed' || t.status === 'failed' || t.status === 'partial')
         );
     } else {
         if (headerTitle) headerTitle.textContent = 'Partner Review History';
         auditedTasks = state.tasks.filter(t =>
-            t.partnerId === state.currentUser.id && (t.status === 'completed' || t.status === 'failed')
+            t.partnerId === state.currentUser.id && (t.status === 'completed' || t.status === 'failed' || t.status === 'partial')
         );
     }
 
@@ -338,49 +338,47 @@ function renderDashboard() {
 function updateDashboardStats() {
     const today = new Date().toISOString().split('T')[0];
 
-    const completedEl = document.getElementById('stats-completed');
-    const failedEl = document.getElementById('stats-failed');
-    const remainingEl = document.getElementById('stats-remaining');
+    // IDs
+    const elems = {
+        completed: document.getElementById('stats-completed'),
+        partial: document.getElementById('stats-partial'),
+        failed: document.getElementById('stats-failed'),
+        remaining: document.getElementById('stats-remaining'),
+        pending: document.getElementById('stats-pending')
+    };
 
+    // Helper to set text
+    const setVal = (key, val) => {
+        if (elems[key]) elems[key].textContent = val;
+    };
+
+    // Filter tasks based on mode
+    let relevantTasks = [];
     if (state.mode === 'doing') {
-        // Stats for MY tasks
-        const myTasksToday = state.tasks.filter(t =>
-            t.creatorId === state.currentUser.id &&
-            t.created.startsWith(today)
-        );
-
-        const completed = myTasksToday.filter(t => t.status === 'completed').length;
-        const failed = myTasksToday.filter(t => t.status === 'failed').length;
-        const remaining = myTasksToday.filter(t => t.status === 'active' || t.status === 'awaiting_review').length;
-
-        completedEl.parentElement.querySelector('.stat-label').textContent = '✅ Completed';
-        completedEl.textContent = completed;
-
-        failedEl.parentElement.querySelector('.stat-label').textContent = '❌ Failed';
-        failedEl.textContent = failed;
-
-        remainingEl.parentElement.querySelector('.stat-label').textContent = '⏳ Remaining';
-        remainingEl.textContent = remaining;
+        relevantTasks = state.tasks.filter(t => t.creatorId === state.currentUser.id && t.created.startsWith(today));
     } else {
-        // Stats for PARTNER reviews
-        const partnerTasksToday = state.tasks.filter(t =>
-            t.partnerId === state.currentUser.id &&
-            t.created.startsWith(today)
-        );
-
-        const approved = partnerTasksToday.filter(t => t.status === 'completed').length;
-        const refused = partnerTasksToday.filter(t => t.status === 'failed').length;
-        const pending = partnerTasksToday.filter(t => t.status === 'awaiting_review').length;
-
-        completedEl.parentElement.querySelector('.stat-label').textContent = '👍 Approved';
-        completedEl.textContent = approved;
-
-        failedEl.parentElement.querySelector('.stat-label').textContent = '👎 Refused';
-        failedEl.textContent = refused;
-
-        remainingEl.parentElement.querySelector('.stat-label').textContent = '👀 Pending';
-        remainingEl.textContent = pending;
+        relevantTasks = state.tasks.filter(t => t.partnerId === state.currentUser.id && t.created.startsWith(today));
     }
+
+    // Calculate Counts
+    const achieved = relevantTasks.filter(t => t.status === 'completed').length;
+    const partial = relevantTasks.filter(t => t.status === 'partial').length;
+    const failed = relevantTasks.filter(t => t.status === 'failed').length;
+
+    // Remaining: Active tasks (not submitted yet)
+    // Pending: Active tasks that ARE submitted (awaiting_review)
+    // Note: My previous logic had 'active' as one bucket. I need to be precise.
+    // 'active' = created, not submitted.
+    // 'awaiting_review' = submitted.
+
+    const remaining = relevantTasks.filter(t => t.status === 'active').length;
+    const pending = relevantTasks.filter(t => t.status === 'awaiting_review').length;
+
+    setVal('completed', achieved);
+    setVal('partial', partial);
+    setVal('failed', failed);
+    setVal('remaining', remaining);
+    setVal('pending', pending);
 }
 
 function handleTaskSubmit(e) {
@@ -476,47 +474,62 @@ window.openReviewDialog = (taskId) => {
         <p>Review the messaging tab to find any photos sent by the doer.</p>
     `;
 
-    const confirmBtn = document.getElementById('modal-confirm');
-    confirmBtn.textContent = "Approve ($0 Penalty)";
-    confirmBtn.onclick = () => finishReview(taskId, true);
-
     const actions = modal.querySelector('.modal-actions');
     actions.innerHTML = '';
 
+    // Cancel
     const cancelBtn = document.createElement('button');
     cancelBtn.textContent = 'Cancel';
     cancelBtn.className = 'btn-secondary';
     cancelBtn.onclick = () => modal.classList.add('hidden');
 
+    // Failed (Red X)
     const failBtn = document.createElement('button');
     failBtn.className = 'btn-danger';
-    failBtn.textContent = 'Fail & Charge';
-    failBtn.style.marginRight = 'auto'; // Push others to right
+    failBtn.innerHTML = '❌ Failed';
     failBtn.onclick = () => {
-        const amt = prompt(`Enter custom penalty (Max $${task.amount}):`, task.amount);
-        if (amt !== null) finishReview(taskId, false, parseFloat(amt));
+        const amt = prompt(`Enter penalty for total failure (Max $${task.amount}):`, task.amount);
+        if (amt !== null) finishReview(taskId, 'failed', parseFloat(amt));
     };
 
+    // Partial (Yellow Warning)
+    const partialBtn = document.createElement('button');
+    partialBtn.className = 'btn-secondary'; // Base style
+    partialBtn.style.color = '#facc15';
+    partialBtn.style.borderColor = '#facc15';
+    partialBtn.innerHTML = '⚠️ Partial';
+    partialBtn.onclick = () => {
+        const amt = prompt(`Enter partial penalty (Max $${task.amount}):`, task.amount / 2);
+        if (amt !== null) finishReview(taskId, 'partial', parseFloat(amt));
+    };
+
+    // Achieved (Green Check)
+    const confirmBtn = document.createElement('button');
+    confirmBtn.className = 'btn-primary';
+    confirmBtn.innerHTML = '✅ Achieved ($0)';
+    confirmBtn.onclick = () => finishReview(taskId, 'completed', 0);
+
     actions.appendChild(failBtn);
+    actions.appendChild(partialBtn);
     actions.appendChild(cancelBtn);
     actions.appendChild(confirmBtn);
 
     modal.classList.remove('hidden');
 };
 
-function finishReview(taskId, success, penalty = 0) {
+function finishReview(taskId, status, penalty = 0) {
     const task = state.tasks.find(t => t.id === taskId);
     if (!task) return;
 
-    task.status = success ? 'completed' : 'failed';
-    task.finalPenalty = success ? 0 : penalty;
+    task.status = status; // 'completed', 'partial', 'failed'
+    task.finalPenalty = penalty;
 
     addLog('SOCIAL', `Task review finished: ${task.title} (${task.status.toUpperCase()})`);
     saveState();
     document.getElementById('modal-container').classList.add('hidden');
     renderPartnerReviewList();
-    updateDashboardStats(); // Update stats if it was my task (though usually this is for partner review)
-    alert(success ? "Task approved!" : `Task failed. Charged $${penalty}.`);
+    updateDashboardStats();
+    alert(`Task marked as ${status}!`);
 }
 
 // --- MESSAGING LOGIC ---
@@ -532,14 +545,23 @@ function renderMessaging() {
             return state.users.find(u => u.id === otherId);
         });
 
-    partners.forEach(p => {
-        if (!p) return;
-        const el = document.createElement('div');
-        el.className = `chat-user-item ${state.activeChatId === p.id ? 'active' : ''}`;
-        el.innerHTML = `<b>${p.displayName}</b><br><small>@${p.username}</small>`;
-        el.onclick = () => openChatWith(p.id);
-        partnerList.appendChild(el);
-    });
+    if (partners.length === 0) {
+        partnerList.innerHTML = `
+            <div style="padding:20px; text-align:center; color:var(--text-secondary);">
+                <p>No active partners.</p>
+                <button onclick="showView('social')" class="btn-primary" style="margin-top:10px;">Find Partners</button>
+            </div>
+        `;
+    } else {
+        partners.forEach(p => {
+            if (!p) return;
+            const el = document.createElement('div');
+            el.className = `chat-user-item ${state.activeChatId === p.id ? 'active' : ''}`;
+            el.innerHTML = `<b>${p.displayName}</b><br><small>@${p.username}</small>`;
+            el.onclick = () => openChatWith(p.id);
+            partnerList.appendChild(el);
+        });
+    }
 
     renderChatMessages();
 }
@@ -555,7 +577,20 @@ function openChatWith(userId) {
 
     showView('messaging');
     renderMessaging();
+
+    // Mobile Logic
+    if (window.innerWidth <= 768) {
+        document.querySelector('.messaging-layout').classList.add('mobile-chat-active');
+        document.getElementById('chat-back-btn').classList.remove('hidden');
+    }
 }
+
+window.closeMobileChat = () => {
+    state.activeChatId = null;
+    document.querySelector('.messaging-layout').classList.remove('mobile-chat-active');
+    document.getElementById('chat-back-btn').classList.add('hidden');
+    document.getElementById('active-chat-name').textContent = 'Select a partner to chat';
+};
 
 function renderChatMessages() {
     const container = document.getElementById('chat-messages');
@@ -630,11 +665,23 @@ function setMode(mode) {
     document.getElementById('doing-nav').classList.toggle('hidden', mode !== 'doing');
     document.getElementById('accountability-nav').classList.toggle('hidden', mode !== 'accountability');
 
-    // Switch to default view for mode
-    if (mode === 'doing') {
+    // Determine target view
+    // Doing-specific views: create-task, history (technically shared but context changes), calendar
+    // Accountability-specific views: review-partner, social (partnerships)
+    // Shared: dashboard, settings, messaging
+
+    // Logic: If current view is valid in new mode, stay. Else switch to default.
+    // Invalid in Doing: review-partner
+    // Invalid in Accountability: create-task
+
+    const view = state.currentView;
+    if (mode === 'doing' && view === 'review-partner') {
         showView('dashboard');
-    } else {
+    } else if (mode === 'accountability' && view === 'create-task') {
         showView('review-partner');
+    } else {
+        // Persist view, but re-render to update mode-specific content (stats, etc.)
+        showView(view || 'dashboard');
     }
 }
 
@@ -665,7 +712,14 @@ function showView(viewId) {
     if (viewId === 'review-partner') renderPartnerReviewList();
     if (viewId === 'calendar') renderCalendar();
     if (viewId === 'history') renderHistory();
-    if (viewId === 'messaging') renderMessaging();
+    if (viewId === 'messaging') {
+        renderMessaging();
+        // Reset mobile view state when entering messaging (Show List)
+        if (window.innerWidth <= 768) {
+            document.querySelector('.messaging-layout').classList.remove('mobile-chat-active');
+            document.getElementById('chat-back-btn').classList.add('hidden');
+        }
+    }
     if (viewId === 'settings') renderSettings();
 }
 

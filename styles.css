@@ -1,4 +1,4 @@
-/* Accountability Beta 4.1 CSS - Secure & Social Refinements */
+/* Accountability Beta 4.2 CSS - Secure & Social Refinements */
 :root {
     --bg-color: #0b0e14;
     --sidebar-bg: rgba(17, 21, 28, 0.8);
@@ -974,11 +974,14 @@ label {
     }
 
     /* Mobile Calendar Tweak */
+    /* Mobile Calendar Tweak */
     .calendar-grid {
         gap: 2px !important;
         /* Tighten gap */
         padding: 5px !important;
         /* Reduce padding */
+        overflow-x: hidden !important;
+        /* Force disable scroll */
     }
 
     .calendar-day {

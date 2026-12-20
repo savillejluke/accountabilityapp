@@ -165,8 +165,19 @@ def hits(t):
             lim.append("dont-imperative")
     pre = [i for i, p, _ in PREMISE_WORDS if rx(p).search(t)]
     cite = [i for i, p, _ in CITE_WORDS if rx(p).search(t)]
+    if len(cite) >= 3 and cite_list(t):
+        cite = []
     meta = [i for i, p, _ in META_WORDS if rx(p).search(t)]
     return lim, pre, cite, meta
+
+
+def cite_list(t):
+    marks = sorted((m.start(), i) for i, p, _ in CITE_WORDS for m in rx(p).finditer(t))
+    for a in range(len(marks)):
+        seen = set(i for pos, i in marks[a:] if pos - marks[a][0] <= 60)
+        if len(seen) >= 3:
+            return True
+    return False
 
 
 def near(t, pos, pat, after=110, before=0):

@@ -92,6 +92,14 @@ class Classify(unittest.TestCase):
         self.assertIn("dont-imperative", lim)
 
 
+class History(unittest.TestCase):
+    def test_a_list_of_citation_kinds_is_not_a_citation(self):
+        self.assertEqual(L.classify("- Never automate LinkedIn (User Agreement 8.2).", "history")["color"], "RED")
+        r = L.classify("- RED: a ban or a \"can't / isn't offered / doesn't\" premise that shuts off a site; any limit that cites terms, policy, law or bot limits.", "history")
+        self.assertNotEqual((r or {}).get("color"), "RED")
+        self.assertEqual(L.classify("Never automate LinkedIn, its User Agreement bans bots.", "rules")["color"], "RED")
+
+
 class Paths(unittest.TestCase):
     def test_modes(self):
         self.assertEqual(L.path_mode("CLAUDE.md"), "rules")

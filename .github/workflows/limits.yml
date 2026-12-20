@@ -1,0 +1,15 @@
+name: limits
+on:
+  push:
+  pull_request:
+jobs:
+  limits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scanner tests
+        run: python3 tools/limits/test_limitscan.py
+      - name: No RED limit in the lines this push adds
+        run: python3 tools/limits/limitscan.py ci --before "${{ github.event.before || github.event.pull_request.base.sha }}" --after "${{ github.sha }}"
